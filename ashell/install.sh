@@ -38,4 +38,6 @@ say "機能: IPA構造・Info.plist・署名ファイルの有無の確認、Wir
 say "未対応: Apple IDでの証明書発行、iPad上での再署名、Wireless Pairing、IPA直接インストール"
 say ""
 say "続けて eSignX を起動します..."
+cleanup
+trap - EXIT HUP INT TERM
 exec python3 "$PY"
