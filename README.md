@@ -2,6 +2,16 @@
 
 iPad / a-Shell mini 向けの IPA 管理・診断ツールの初期版です。
 
+## a-Shell mini へのインストール
+
+a-Shell mini を開き、次の1行を実行します。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/install.sh | sh
+```
+
+インストール後は `esignx` で起動します。スクリプトは取得した `esignx.py` のSHA-256を照合してから保存します。
+
 ## できること
 - Files アプリから受け取った IPA の基本情報を解析
 - ZIP 構造、Payload/*.app、Info.plist、Bundle ID、バージョン、対応アーキテクチャを確認
@@ -14,20 +24,12 @@ iPad / a-Shell mini 向けの IPA 管理・診断ツールの初期版です。
 
 WireGuard の接続・設定変更は行いません。状態確認コマンドが環境に存在するときだけ読み取りを試みます。
 
-## セットアップ
-1. iPad の App Store から a-Shell mini を用意します。
-2. このリポジトリを iPad の Files アプリで取得します。
-3. a-Shell mini でリポジトリのファイルを参照できる場所に置きます。
-4. `python3 esignx.py` を実行します。
-
-a-Shell mini のバージョンや Files の共有方法によって、ファイルへのアクセス方法は異なります。
-
 ## IPA の指定
-メニューの「IPAを解析」を選び、a-Shell mini からアクセスできる IPA のパスを入力してください。Files アプリから a-Shell mini に共有して保存したファイルを指定します。
+メニューの「IPAファイルを解析」を選び、a-Shell mini からアクセスできる IPA のパスを入力してください。Files アプリから a-Shell mini に共有して保存したファイルを指定します。
 
 ## 構成
 - `esignx.py` — IPA 情報解析と状態診断
-- `install.sh` — セットアップ確認
+- `install.sh` — SHA-256検証付きインストーラー
 - `docs/FEATURES.md` — 機能と制限
 - `docs/ROADMAP.md` — 開発予定
 
