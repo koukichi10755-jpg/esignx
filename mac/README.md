@@ -21,7 +21,7 @@ configured, or the owner creates the assets on another Mac.
 
 ## Requirements
 
-- macOS with `security`, `codesign`, `openssl`, and `ditto`.
+- macOS with `security`, `codesign`, and `ditto`.
 - Python 3.10+.
 - An Apple Development `.p12` containing its private key.
 - A matching iOS Development `.mobileprovision` with the target device UDID.
