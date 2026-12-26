@@ -3,7 +3,7 @@
 
 Uses a user-exported Apple Development .p12 and matching development profile.
 It never contacts Apple, asks for an Apple Account password, or uploads signing
-material. Personal Team certificate/profile creation remains an Apple/Xcode step.
+material. macOS handles the .p12 password prompt during Keychain import.
 """
 from __future__ import annotations
 
@@ -50,16 +50,6 @@ def get_identity(keychain: str) -> tuple[str, str]:
     return matches[0]
 
 
-def cert_fingerprint(p12: Path, p12_password: str, temp: Path) -> str:
-    certs = run(["/usr/bin/openssl", "pkcs12", "-in", str(p12), "-clcerts", "-nokeys",
-                 "-passin", "pass:" + p12_password], capture=True)
-    pem = temp / "identity.pem"
-    der = temp / "identity.der"
-    pem.write_text(certs)
-    run(["/usr/bin/openssl", "x509", "-in", str(pem), "-outform", "DER", "-out", str(der)])
-    return hashlib.sha1(der.read_bytes()).hexdigest().upper()
-
-
 def bundle_info(ipa: Path) -> tuple[str, str]:
     with zipfile.ZipFile(ipa) as z:
         bad = z.testzip()
@@ -97,7 +87,6 @@ def main() -> int:
     if output.exists():
         raise RuntimeError(f"出力先が既に存在します。上書きしません: {output}")
 
-    p12_password = getpass.getpass(".p12のパスワード（画面には表示されません）: ")
     profile = decode_profile(ns.profile)
     expiration = profile.get("ExpirationDate")
     if not expiration or expiration.replace(tzinfo=None) <= dt.datetime.now():
@@ -125,14 +114,12 @@ def main() -> int:
             run(["/usr/bin/security", "create-keychain", "-p", keypass, keychain])
             run(["/usr/bin/security", "set-keychain-settings", "-lut", "3600", keychain])
             run(["/usr/bin/security", "unlock-keychain", "-p", keypass, keychain])
-            run(["/usr/bin/security", "import", str(ns.p12), "-k", keychain, "-P", p12_password,
+            run(["/usr/bin/security", "import", str(ns.p12), "-k", keychain,
                  "-T", "/usr/bin/codesign"])
             run(["/usr/bin/security", "set-key-partition-list", "-S", "apple-tool:,apple:", "-s",
                  "-k", keypass, keychain])
             identity, identity_name = get_identity(keychain)
-            fingerprint = cert_fingerprint(ns.p12, p12_password, temp)
-            if fingerprint != identity:
-                raise RuntimeError("読み込んだ証明書と署名IDが一致しません")
+            fingerprint = identity
             profile_certs = profile.get("DeveloperCertificates") or []
             if not any(hashlib.sha1(bytes(cert)).hexdigest().upper() == fingerprint for cert in profile_certs):
                 raise RuntimeError("証明書がProvisioning Profileに含まれていません。対応するProfileを選んでください")
