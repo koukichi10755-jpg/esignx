@@ -5,8 +5,8 @@
   objectVersion = 56;
   objects = {
 
-/* Begin PBXBuildFile section */
-    A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };
+/* Begin XCRemoteSwiftPackageReference section */\n    A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/weichsel/ZIPFoundation.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 0.9.19; }; };\n/* End XCRemoteSwiftPackageReference section */\n\n/* Begin XCSwiftPackageProductDependency section */\n    A20000000000000000000003 /* ZIPFoundation */ = {isa = XCSwiftPackageProductDependency; package = A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */; productName = ZIPFoundation; };\n/* End XCSwiftPackageProductDependency section */\n\n/* Begin PBXBuildFile section */
+    A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };\n    A10000000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000003 /* ZIPFoundation */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -15,7 +15,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-    A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000002 /* ZIPFoundation in Frameworks */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -55,7 +55,7 @@
       name = eSignX;
       productName = eSignX;
       productReference = A20000000000000000000002 /* eSignX.app */;
-      productType = "com.apple.product-type.application";
+      productType = "com.apple.product-type.application";\n      packageProductDependencies = (A20000000000000000000003 /* ZIPFoundation */,);
     };
 /* End PBXNativeTarget section */
 
@@ -72,7 +72,7 @@
       productRefGroup = A40000000000000000000003 /* Products */;
       projectDirPath = "";
       projectRoot = "";
-      targets = (A50000000000000000000001 /* eSignX */,);
+      targets = (A50000000000000000000001 /* eSignX */,);\n      packageReferences = (A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */,);
     };
 /* End PBXProject section */
 
