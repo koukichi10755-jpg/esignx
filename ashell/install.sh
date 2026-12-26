@@ -1,45 +1,41 @@
 #!/bin/sh
-# eSignX installer for a-Shell / a-Shell mini.
-set -u
-VERSION=0.1.0
+# eSignX installer/launcher for a-Shell and a-Shell mini.
+set -eu
+
+VERSION="0.2.0"
+REPO="https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main"
 DOCS="$HOME/Documents"
-WORK="$DOCS/.esignx-install"
 APP_DIR="$DOCS/.esignx"
 BIN_DIR="$DOCS/bin"
-URL="https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/esignx.py"
+WORK="$DOCS/.esignx-install-$$"
+PY="$APP_DIR/esignx.py"
 
-if [ "$TERM_PROGRAM" != "a-Shell" ]; then
-  echo "a-Shell / a-Shell mini で実行してください。"
-  exit 1
-fi
-if ! mkdir -p "$WORK" "$APP_DIR" "$BIN_DIR" 2>/dev/null; then
-  echo "Documents に保存できませんでした。"
-  exit 1
-fi
-echo "eSignX $VERSION を取得しています..."
-if ! curl -fsSL --connect-timeout 15 --max-time 90 "$URL" -o "$WORK/esignx.py"; then
-  echo "ダウンロードできませんでした。"
-  rm -rf "$WORK"
-  exit 1
-fi
-if ! python3 -m py_compile "$WORK/esignx.py" >/dev/null 2>&1; then
-  echo "取得した Python ファイルの構文確認に失敗しました。"
-  rm -rf "$WORK"
-  exit 1
-fi
-if ! mv "$WORK/esignx.py" "$APP_DIR/esignx.py"; then
-  echo "保存できませんでした。"
-  rm -rf "$WORK"
-  exit 1
-fi
-printf '%s\n' '#!/bin/sh' 'exec python3 "$HOME/Documents/.esignx/esignx.py" "$@"' > "$BIN_DIR/esignx"
-if ! chmod 755 "$BIN_DIR/esignx"; then
-  echo "起動ファイルを設定できませんでした。"
-  rm -rf "$WORK"
-  exit 1
-fi
-rm -rf "$WORK"
-echo "[OK] eSignX をインストールしました。"
-echo "起動: sh \"$HOME/Documents/bin/esignx\""
-echo "対応: IPA解析 / WireGuard状態の読み取り"
-echo "署名・ペアリング・IPA直接インストールは未実装です。"
+cleanup() { rm -rf "$WORK"; }
+trap cleanup EXIT HUP INT TERM
+
+say() { printf '%s\n' "$*"; }
+fail() { say "[eSignX] $*"; exit 1; }
+
+command -v python3 >/dev/null 2>&1 || fail "Python 3 が見つかりません。a-Shell mini のPythonを有効にしてください。"
+command -v curl >/dev/null 2>&1 || fail "curl が見つかりません。"
+[ -n "${HOME:-}" ] || fail "HOME を確認できません。"
+mkdir -p "$DOCS" "$APP_DIR" "$BIN_DIR" "$WORK" 2>/dev/null || fail "Documents に保存できません。"
+
+say "eSignX $VERSION をダウンロードしています..."
+curl -fLsS --connect-timeout 15 --max-time 90 "$REPO/esignx.py" -o "$WORK/esignx.py" || fail "ダウンロードに失敗しました。通信状態を確認してください。"
+python3 -m py_compile "$WORK/esignx.py" >/dev/null 2>&1 || fail "取得したプログラムの検証に失敗しました。既存ファイルは変更していません。"
+mv "$WORK/esignx.py" "$PY" || fail "アプリ本体を保存できませんでした。"
+
+cat > "$BIN_DIR/esignx" <<'LAUNCHER'
+#!/bin/sh
+exec python3 "$HOME/Documents/.esignx/esignx.py" "$@"
+LAUNCHER
+chmod 755 "$BIN_DIR/esignx" || fail "起動ファイルを作成できませんでした。"
+
+say "[OK] eSignX をインストールしました。"
+say "起動コマンド: sh \"$BIN_DIR/esignx\""
+say "機能: IPA構造・Info.plist・署名ファイルの有無の確認、WireGuard状態の読み取り"
+say "未対応: Apple IDでの証明書発行、iPad上での再署名、Wireless Pairing、IPA直接インストール"
+say ""
+say "続けて eSignX を起動します..."
+exec python3 "$PY"
