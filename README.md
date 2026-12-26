@@ -35,6 +35,25 @@ The installer downloads the Python helper, checks Python syntax, and moves it in
 - **Install-result verification:** not implemented. The app does not query another installer or the iPad's installed-app database.
 - **eSign / KSign / SideStore / LiveContainer management:** not implemented; these apps are not downloaded or installed by eSignX.
 
+## macOS signing companion (new, limited)
+
+The `mac/` helper can re-sign a **simple, single-app IPA locally** when you
+already have an Apple Development `.p12` (including its private key) and a
+matching Development Provisioning Profile containing the target iPad's UDID.
+It validates the profile's expiry, Team ID, Bundle ID, device registration,
+and certificate membership before signing. The temporary keychain is removed
+when the process exits.
+
+See [macOS companion instructions](mac/README.md).
+
+**Important:** this does not log in to Apple or create certificates/profiles.
+Apple Account passwords, 2FA codes, session cookies, and private keys are not
+sent to eSignX or any server. Personal Team asset creation must be done through
+Apple's supported workflow (normally Xcode). This Mac currently has Command
+Line Tools but not the full Xcode.app, so it cannot yet create Personal Team
+assets locally. App Extensions are currently rejected. A successful local
+codesign check does not guarantee that an IPA can be installed.
+
 ## Build
 
 GitHub Actions validates the a-Shell helper syntax, builds an unsigned iOS app, checks the IPA ZIP structure and Bundle ID, and packages the source tree.
