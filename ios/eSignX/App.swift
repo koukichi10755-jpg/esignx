@@ -1,167 +1,150 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import ZIPFoundation
 
-@main
-struct ESignXApp: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-                .preferredColorScheme(.dark)
-        }
-    }
+@main struct ESignXApp: App {
+    var body: some Scene { WindowGroup { ContentView().preferredColorScheme(.dark) } }
 }
 
-struct ManagedApp: Identifiable {
-    let id: String
-    let name: String
-    let detail: String
+struct IPAInfo {
+    let name, bundle, version, build, minimumOS, signature, profile, fileSize: String
 }
 
 struct ContentView: View {
-    @State private var selectedIPA: URL?
-    @State private var showingImporter = false
-    @State private var importMessage = "IPAファイルを選択してください"
-
-    private let managedApps = [
-        ManagedApp(id: "esign", name: "eSign", detail: "署名アプリの状態管理"),
-        ManagedApp(id: "ksign", name: "KSign", detail: "署名アプリの状態管理"),
-        ManagedApp(id: "sidestore", name: "SideStore", detail: "サイドロードアプリの状態管理"),
-        ManagedApp(id: "livecontainer", name: "LiveContainer", detail: "アプリの状態管理")
-    ]
+    @State private var picker = false
+    @State private var busy = false
+    @State private var message = "IPAファイルを選択してください"
+    @State private var info: IPAInfo?
+    private let apps = ["eSign", "KSign", "SideStore", "LiveContainer"]
 
     var body: some View {
         NavigationStack {
             ZStack {
-                LinearGradient(
-                    colors: [Color(red: 0.06, green: 0.10, blue: 0.19), .black],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-
+                LinearGradient(colors: [Color(red: 0.05, green: 0.09, blue: 0.17), .black],
+                               startPoint: .topLeading, endPoint: .bottomTrailing).ignoresSafeArea()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        header
-
-                        VStack(alignment: .leading, spacing: 12) {
-                            sectionTitle("IPA ライブラリ", subtitle: "ファイルを選択して基本情報を確認")
-                            Button {
-                                showingImporter = true
-                            } label: {
-                                Label("IPAを読み込む", systemImage: "square.and.arrow.down")
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 17)
-                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18))
-                            }
-                            .buttonStyle(.plain)
-
-                            if let selectedIPA {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Label(selectedIPA.lastPathComponent, systemImage: "doc.zipper")
-                                        .font(.headline)
-                                        .lineLimit(2)
-                                    Text(importMessage)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .padding(16)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
-                            } else {
-                                Text(importMessage)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        VStack(alignment: .leading, spacing: 12) {
-                            sectionTitle("アプリ管理", subtitle: "インストール済みかどうかはこの端末上で未確認")
-                            ForEach(managedApps) { app in
-                                HStack(spacing: 14) {
-                                    Image(systemName: "app")
-                                        .font(.title2)
-                                        .frame(width: 44, height: 44)
-                                        .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(app.name).font(.headline)
-                                        Text(app.detail).font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Text("未確認")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.orange)
-                                }
-                                .padding(14)
-                                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
-                            }
-                        }
-
                         VStack(alignment: .leading, spacing: 8) {
-                            sectionTitle("署名と安全性", subtitle: "アカウント情報は入力しません")
-                            Label("Apple Accountのパスワード・確認コードを収集しません", systemImage: "lock.shield")
-                            Label("このビルドは署名・再署名・アプリの直接インストールを行いません", systemImage: "info.circle")
-                            Label("IPAの読み込みはファイル名とサイズの確認までです", systemImage: "doc.text.magnifyingglass")
+                            HStack {
+                                Image(systemName: "signature").font(.system(size: 30)).foregroundStyle(.cyan)
+                                Spacer()
+                                Text("EARLY ACCESS").font(.caption2.bold()).tracking(1.2)
+                                    .padding(8).background(.cyan.opacity(0.15), in: Capsule()).foregroundStyle(.cyan)
+                            }
+                            Text("eSignX").font(.system(size: 40, weight: .bold, design: .rounded))
+                            Text("iPad IPA Manager • v0.3.0").foregroundStyle(.secondary)
+                        }.padding(.top, 24)
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            heading("IPA ライブラリ", "IPAの基本情報を読み取ります")
+                            Button { picker = true } label: {
+                                Label("IPAを読み込んで解析", systemImage: "doc.badge.plus")
+                                    .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 17)
+                                    .background(.cyan.opacity(0.16), in: RoundedRectangle(cornerRadius: 16))
+                            }.buttonStyle(.plain).disabled(busy)
+                            if busy { ProgressView("解析中…").tint(.cyan) }
+                            Text(message).font(.caption).foregroundStyle(.secondary)
+                            if let info { infoCard(info) }
                         }
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    }
-                    .padding(20)
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            heading("アプリ管理", "この画面からの自動インストールは未対応")
+                            ForEach(apps, id: \.self) { name in
+                                HStack {
+                                    Image(systemName: "app.fill").foregroundStyle(.cyan)
+                                        .frame(width: 42, height: 42)
+                                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                                    Text(name).font(.headline)
+                                    Spacer()
+                                    Text("未確認").font(.caption.bold()).foregroundStyle(.orange)
+                                }.padding(13).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 15))
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 9) {
+                            heading("署名と安全性", "Apple Accountの認証情報は扱いません")
+                            Label("パスワード・2ファクタ確認コードを収集しません", systemImage: "lock.shield")
+                            Label("署名の有効性はこの簡易解析では検証しません", systemImage: "checkmark.shield")
+                            Label("再署名・直接インストール機能は未実装です", systemImage: "info.circle")
+                        }.font(.footnote).foregroundStyle(.secondary)
+                    }.padding(20)
                 }
             }
-            .navigationBarHidden(true)
-            .fileImporter(
-                isPresented: $showingImporter,
-                allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data],
-                allowsMultipleSelection: false
-            ) { result in
+            .toolbar(.hidden, for: .navigationBar)
+            .fileImporter(isPresented: $picker,
+                          allowedContentTypes: [UTType(filenameExtension: "ipa") ?? .data],
+                          allowsMultipleSelection: false) { result in
                 switch result {
                 case .success(let urls):
-                    guard let url = urls.first else { return }
-                    let access = url.startAccessingSecurityScopedResource()
-                    defer { if access { url.stopAccessingSecurityScopedResource() } }
-                    selectedIPA = url
-                    let values = try? url.resourceValues(forKeys: [.fileSizeKey])
-                    let bytes = values?.fileSize ?? 0
-                    importMessage = "読み込み対象を選択しました • \(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))"
-                case .failure:
-                    importMessage = "ファイルを読み込めませんでした。もう一度選択してください。"
+                    if let url = urls.first { Task { await inspect(url) } }
+                case .failure: message = "ファイルを選択できませんでした"
                 }
             }
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: "signature")
-                    .font(.system(size: 30, weight: .medium))
-                    .foregroundStyle(.cyan)
-                Spacer()
-                Text("PREVIEW")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1.5)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.cyan.opacity(0.15), in: Capsule())
-                    .foregroundStyle(.cyan)
-            }
-            Text("eSignX")
-                .font(.system(size: 38, weight: .bold, design: .rounded))
-            Text("iPad IPA Manager")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-            Text("Version 0.2.0 • Native iPad app")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+    private func heading(_ title: String, _ subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.title3.bold())
+            Text(subtitle).font(.caption).foregroundStyle(.secondary)
         }
-        .padding(.top, 20)
     }
 
-    private func sectionTitle(_ title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.title3.weight(.semibold))
-            Text(subtitle).font(.caption).foregroundStyle(.secondary)
+    private func infoCard(_ x: IPAInfo) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Label(x.name, systemImage: "app").font(.headline)
+            row("Bundle ID", x.bundle)
+            row("Version / Build", "\(x.version) / \(x.build)")
+            row("Minimum iOS", x.minimumOS)
+            row("ファイルサイズ", x.fileSize)
+            row("署名フォルダ", x.signature)
+            row("Provisioning Profile", x.profile)
+        }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func row(_ key: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(key).foregroundStyle(.secondary)
+            Spacer(minLength: 10)
+            Text(value).multilineTextAlignment(.trailing).textSelection(.enabled)
+        }.font(.caption)
+    }
+
+    @MainActor private func inspect(_ url: URL) async {
+        busy = true; info = nil; message = "IPAを解析しています…"
+        defer { busy = false }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            let archive = try Archive(url: url, accessMode: .read)
+            guard let entry = archive.first(where: {
+                $0.path.hasPrefix("Payload/") && $0.path.hasSuffix(".app/Info.plist")
+            }) else {
+                message = "Payload内にInfo.plistが見つかりません"; return
+            }
+            var data = Data()
+            _ = try archive.extract(entry) { data.append($0) }
+            guard let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+                message = "Info.plistを読み取れません"; return
+            }
+            let prefix = String(entry.path.dropLast("Info.plist".count))
+            let signed = archive.contains { $0.path.hasPrefix(prefix + "_CodeSignature/") }
+            let profile = archive.contains { $0.path == prefix + "embedded.mobileprovision" }
+            info = IPAInfo(
+                name: (plist["CFBundleDisplayName"] as? String) ?? (plist["CFBundleName"] as? String) ?? "不明",
+                bundle: plist["CFBundleIdentifier"] as? String ?? "不明",
+                version: plist["CFBundleShortVersionString"] as? String ?? "不明",
+                build: plist["CFBundleVersion"] as? String ?? "不明",
+                minimumOS: plist["MinimumOSVersion"] as? String ?? "記載なし",
+                signature: signed ? "あり（有効性未検証）" : "なし",
+                profile: profile ? "あり（有効性未検証）" : "なし",
+                fileSize: ByteCountFormatter.string(fromByteCount: Int64(values.fileSize ?? 0), countStyle: .file)
+            )
+            message = "解析完了 — 署名の有効性は未検証です"
+        } catch {
+            message = "解析できませんでした: \(error.localizedDescription)"
         }
     }
 }
