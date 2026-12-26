@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import getpass
 import hashlib
 import os
 import plistlib
@@ -86,7 +85,7 @@ def main() -> int:
     ap.add_argument("--output", type=Path, help="出力IPA（省略時は *_signed.ipa）")
     ns = ap.parse_args()
 
-    for tool in ("security", "codesign", "openssl", "ditto"):
+    for tool in ("security", "codesign", "ditto"):
         require(tool)
     for p in (ns.ipa, ns.p12, ns.profile):
         if not p.is_file():
