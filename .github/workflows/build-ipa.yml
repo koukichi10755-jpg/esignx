@@ -26,7 +26,8 @@ jobs:
           python3 -m py_compile esignx.py
           sh -n ashell/install.sh
           grep -q 'raw.githubusercontent.com/koukichi10755-jpg/esignx/main/esignx.py' ashell/install.sh
-          echo "ASHELL_HELPER_SYNTAX_OK"
+          python3 -m py_compile mac/esignx_sign.py
+          echo "ASHELL_AND_MAC_HELPERS_SYNTAX_OK"
 
       - name: Check project structure
         run: |
