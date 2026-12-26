@@ -3,6 +3,8 @@ name: Build eSignX IPA and source package
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
@@ -18,32 +20,59 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build unsigned iPad IPA
+      - name: Check project structure
         run: |
           set -euo pipefail
-          xcodebuild -version
+          test -s ios/eSignX.xcodeproj/project.pbxproj
+          test -s ios/eSignX/App.swift
+          xcodebuild -list -project ios/eSignX.xcodeproj
+
+      - name: Build unsigned iPad app
+        run: |
+          set -euo pipefail
           xcodebuild \
             -project ios/eSignX.xcodeproj \
             -scheme eSignX \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath "$PWD/build/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             build
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/eSignX.app"
           test -d "$APP_PATH"
+          test -s "$APP_PATH/Info.plist"
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/eSignX.app
-          cd build
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload eSignX.ipa
-          test -s eSignX.ipa
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent build/Payload build/eSignX.ipa
+          test -s build/eSignX.ipa
+
+      - name: Verify IPA structure and app identity
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import plistlib, zipfile
+          path = "build/eSignX.ipa"
+          with zipfile.ZipFile(path) as z:
+              bad = z.testzip()
+              assert bad is None, f"ZIP CRC check failed: {bad}"
+              matches = [n for n in z.namelist() if n.endswith(".app/Info.plist") and n.startswith("Payload/")]
+              assert len(matches) == 1, f"Expected one app Info.plist, found {len(matches)}"
+              info = plistlib.loads(z.read(matches[0]))
+              assert info.get("CFBundleIdentifier") == "com.koukichi10755.esignx", info.get("CFBundleIdentifier")
+              assert info.get("CFBundleExecutable"), "CFBundleExecutable missing"
+              print("IPA_OK")
+              print("Bundle ID:", info["CFBundleIdentifier"])
+              print("App:", info.get("CFBundleDisplayName") or info.get("CFBundleName"))
+              print("Version:", info.get("CFBundleShortVersionString", "unknown"))
+          PY
 
       - name: Package complete source code
         run: |
           set -euo pipefail
-          mkdir -p build
           git archive --format=zip --output=build/eSignX-source.zip HEAD
           test -s build/eSignX-source.zip
+          unzip -t build/eSignX-source.zip >/dev/null
+          echo "SOURCE_ZIP_OK"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
