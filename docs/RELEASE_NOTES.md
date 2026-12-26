@@ -1,15 +1,14 @@
 # eSignX Release
 
-## Included files
-- `eSignX.ipa`: unsigned iPad application build.
-- `eSignX-source.zip`: complete source tree for this release.
+## Included
+- iPad IPA metadata inspection screen.
+- a-Shell / a-Shell mini Python helper for IPA metadata inspection.
+- Read-only WireGuard status query when `wg` is available.
+- CI checks for Python syntax, installer shell syntax, iOS build, IPA ZIP structure, and Bundle ID.
 
-## Included functionality
-- Select an IPA from the Files picker.
-- Read the IPA ZIP archive and its app Info.plist.
-- Display app name, Bundle ID, version/build, minimum iOS version, file size, and whether signature/profile files exist.
+## Limitations
+The IPA is unsigned. It cannot be installed as-is.
 
-## Important limitations
-This IPA is unsigned. It cannot be installed as-is; use an authorized signing and installation method. This release does not sign or re-sign apps, create certificates or provisioning profiles, or install eSign, KSign, SideStore, or LiveContainer. Those app-management rows are placeholders. Signature-file presence does not prove signature validity.
+Apple Account signing, re-signing, provisioning profile creation, Wireless Pairing, VPN configuration, direct IPA installation, and install-result verification are not implemented. Normal iPadOS third-party apps cannot silently install arbitrary IPA files through the app sandbox.
 
-eSignX does not collect Apple Account passwords, 2FA codes, session cookies, or private signing keys.
+eSignX does not collect Apple Account passwords, 2FA codes, session cookies, or private signing keys. Signature-file presence is not proof of signature validity.
