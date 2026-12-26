@@ -27,7 +27,7 @@ if ! python3 -m py_compile "$WORK/esignx.py" >/dev/null 2>&1; then
   rm -rf "$WORK"
   exit 1
 fi
-if ! cp "$WORK/esignx.py" "$APP_DIR/esignx.py"; then
+if ! mv "$WORK/esignx.py" "$APP_DIR/esignx.py"; then
   echo "保存できませんでした。"
   rm -rf "$WORK"
   exit 1
