@@ -1,6 +1,6 @@
 # eSignX
 
-iPad / a-Shell mini 向けの IPA 管理・診断ツールの初期版です。
+iPad / a-Shell mini 向けの IPA 管理・診断ツールです。Appleの署名素材を安全に扱うための補助機能を段階的に追加します。
 
 ## a-Shell mini へのインストール
 
@@ -12,26 +12,25 @@ curl -fsSL https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/insta
 
 インストール後は `esignx` で起動します。スクリプトは取得した `esignx.py` のSHA-256を照合してから保存します。
 
-## できること
-- Files アプリから受け取った IPA の基本情報を解析
-- ZIP 構造、Payload/*.app、Info.plist、Bundle ID、バージョン、対応アーキテクチャを確認
+## Apple Account と署名について
+
+eSignX は Apple Account のパスワード、2ファクタ認証コード、セッションCookieを受け取りません。AIのクラウド環境にログイン情報や署名用秘密鍵を預ける方式にはしません。
+
+無料アカウントの Personal Team は Apple の案内上、Xcode が App ID、端末、証明書、Provisioning Profile を管理する仕組みです。クラウド上の一般的なAppleログインだけでPersonal Teamの証明書・Profileを自動発行できるものではありません。
+
+そのため、eSignX は本人がApple公式の認証・管理手順を行う前提で、ローカルにある署名素材やIPAの確認を補助する設計です。現時点で証明書発行・再署名・直接インストール機能は実装されていません。
+
+## 現在できること
+- IPA の ZIP 構造と Info.plist の基本情報を解析
+- Bundle ID、バージョン、Minimum OS などを表示
 - 署名関連ファイルの有無を表示（署名の真正性・有効性を保証するものではありません）
 - WireGuard コマンドが利用可能な環境では状態確認を試行
-- Wireless Pairing と IPA インストールの公式・対応手段への案内
 
-## 重要な制限
-**a-Shell mini 単体では、iPadOS のアプリインストール権限や Apple の Wireless Pairing 権限は得られません。** このプロジェクトは署名済み IPA の直接インストール、署名の回避、ペアリング保護の回避を行いません。対応する正規のサイドロードアプリ等でインストールしてください。
-
-WireGuard の接続・設定変更は行いません。状態確認コマンドが環境に存在するときだけ読み取りを試みます。
+## 制限
+a-Shell mini 単体では iPadOS のアプリインストール権限や Apple の Wireless Pairing 権限は得られません。署名済みIPAの直接インストール、署名回避、ペアリング保護回避は行いません。
 
 ## IPA の指定
 メニューの「IPAファイルを解析」を選び、a-Shell mini からアクセスできる IPA のパスを入力してください。Files アプリから a-Shell mini に共有して保存したファイルを指定します。
-
-## 構成
-- `esignx.py` — IPA 情報解析と状態診断
-- `install.sh` — SHA-256検証付きインストーラー
-- `docs/FEATURES.md` — 機能と制限
-- `docs/ROADMAP.md` — 開発予定
 
 ## ライセンス
 MIT License
