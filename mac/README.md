@@ -37,7 +37,7 @@ python3 mac/esignx_sign.py \
   --udid "DEVICE_UDID"
 ```
 
-The .p12 password is requested interactively and is not put in shell history.
+macOS Keychain handles the .p12 password prompt during import; the password is not passed as a command-line argument.
 The temporary keychain is created locally and deleted on exit. Output is written
 beside the input as `*_signed.ipa`; existing output files are never overwritten.
 
