@@ -20,6 +20,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Validate a-Shell helper
+        run: |
+          set -euo pipefail
+          python3 -m py_compile esignx.py
+          sh -n ashell/install.sh
+          grep -q 'raw.githubusercontent.com/koukichi10755-jpg/esignx/main/esignx.py' ashell/install.sh
+          echo "ASHELL_HELPER_SYNTAX_OK"
+
       - name: Check project structure
         run: |
           set -euo pipefail
