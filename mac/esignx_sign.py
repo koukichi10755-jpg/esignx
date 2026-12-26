@@ -132,8 +132,10 @@ def main() -> int:
             if not app.is_dir():
                 raise RuntimeError("展開したIPA内にアプリが見つかりません")
             extensions = list(app.rglob("*.appex"))
-            if extensions:
-                raise RuntimeError("App Extensionを含むIPAは未対応です。拡張機能ごとのProfileが必要です")
+            nested_apps = [p for p in app.rglob("*.app") if p != app]
+            xpc_services = list(app.rglob("*.xpc"))
+            if extensions or nested_apps or xpc_services:
+                raise RuntimeError("App Extension / Watch App / XPCを含むIPAは未対応です。構成ごとのProfileが必要です")
             (app / "embedded.mobileprovision").write_bytes(ns.profile.read_bytes())
 
             entitlements = dict(profile.get("Entitlements") or {})
