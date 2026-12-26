@@ -5,8 +5,9 @@
   objectVersion = 56;
   objects = {
 
-/* Begin XCRemoteSwiftPackageReference section */\n    A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/weichsel/ZIPFoundation.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 0.9.19; }; };\n/* End XCRemoteSwiftPackageReference section */\n\n/* Begin XCSwiftPackageProductDependency section */\n    A20000000000000000000003 /* ZIPFoundation */ = {isa = XCSwiftPackageProductDependency; package = A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */; productName = ZIPFoundation; };\n/* End XCSwiftPackageProductDependency section */\n\n/* Begin PBXBuildFile section */
-    A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };\n    A10000000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000003 /* ZIPFoundation */; };
+/* Begin PBXBuildFile section */
+    A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };
+    A10000000000000000000002 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000003 /* ZIPFoundation */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,9 +54,10 @@
       buildRules = ();
       dependencies = ();
       name = eSignX;
+      packageProductDependencies = (A20000000000000000000003 /* ZIPFoundation */,);
       productName = eSignX;
       productReference = A20000000000000000000002 /* eSignX.app */;
-      productType = "com.apple.product-type.application";\n      packageProductDependencies = (A20000000000000000000003 /* ZIPFoundation */,);
+      productType = "com.apple.product-type.application";
     };
 /* End PBXNativeTarget section */
 
@@ -72,7 +74,8 @@
       productRefGroup = A40000000000000000000003 /* Products */;
       projectDirPath = "";
       projectRoot = "";
-      targets = (A50000000000000000000001 /* eSignX */,);\n      packageReferences = (A30000000000000000000002 /* XCRemoteSwiftPackageReference ZIPFoundation */,);
+      targets = (A50000000000000000000001 /* eSignX */,);
+      packageReferences = (A30000000000000000000002 /* ZIPFoundation */,);
     };
 /* End PBXProject section */
 
@@ -95,6 +98,14 @@
     A70000000000000000000001 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000001, A90000000000000000000002,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
     A70000000000000000000002 /* Build configuration list for PBXNativeTarget "eSignX" */ = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000003, A90000000000000000000004,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+    A30000000000000000000002 /* ZIPFoundation */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/weichsel/ZIPFoundation.git"; requirement = {kind = upToNextMajorVersion; minimumVersion = 0.9.19; }; };
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+    A20000000000000000000003 /* ZIPFoundation */ = {isa = XCSwiftPackageProductDependency; package = A30000000000000000000002 /* ZIPFoundation */; productName = ZIPFoundation; };
+/* End XCSwiftPackageProductDependency section */
   };
   rootObject = A80000000000000000000001 /* Project object */;
 }
