@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07142f"><title>eSignX</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;background:#071226;color:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#10285c 0,#071226 54%);padding:24px 18px 92px}
+.wrap{max-width:700px;margin:0 auto}.top{text-align:center;padding:54px 0 22px}.logo{width:84px;height:84px;border-radius:25px;margin:auto;background:linear-gradient(145deg,#246bff,#082c86);display:grid;place-items:center;font-weight:800;font-size:38px;box-shadow:0 12px 36px #0007;border:1px solid #ffffff26}.brand{font-size:38px;font-weight:750;letter-spacing:-1.4px;margin:18px 0 7px}.ready{color:#9aa8c2;font-size:15px}.dot{color:#43d49b;margin-right:7px}
+.panel{background:#101a2c;border:1px solid #ffffff13;border-radius:25px;padding:24px;margin:14px 0 18px;box-shadow:0 12px 36px #0002}.heading{font-size:19px;font-weight:700;margin:0 0 17px}.select{height:62px;border-radius:16px;background:#1a2940;border:1px solid #ffffff16;display:flex;align-items:center;padding:0 16px;gap:13px;font-size:18px}.appicon{width:34px;height:34px;border-radius:10px;background:#102f78;display:grid;place-items:center;color:#8db8ff;font-weight:800}.chev{margin-left:auto;color:#8fa1bd}.primary{width:100%;border:0;border-radius:16px;height:66px;background:#2869ee;color:white;font-size:19px;font-weight:700;box-shadow:0 8px 22px #0003}.primary:active,.nav button:active{opacity:.8}.sub{margin-top:18px;background:#101a2c;border:1px solid #ffffff17;border-radius:22px;overflow:hidden}.sub button{width:100%;padding:22px 24px;background:transparent;border:0;color:#f4f7ff;text-align:left;font-size:18px;font-weight:650}.subcontent{display:none;padding:0 22px 20px;color:#aab8d1;line-height:1.55}.sub.open .subcontent{display:block}.row{display:flex;align-items:center;gap:12px}.blue{color:#62a5ff}.note{color:#91a1bb;font-size:13px;line-height:1.5;text-align:center;margin:22px 8px}.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#0d1729f2;border-top:1px solid #ffffff17;display:flex;justify-content:center;gap:0;padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(18px)}.nav button{flex:1;max-width:170px;background:none;border:0;color:#8190aa;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.nav button.active{color:#69a9ff}.nav b{font-size:21px;font-weight:500}.page{display:none}.page.active{display:block}.info{border-radius:14px;background:#17263c;padding:14px;color:#b6c5dc;font-size:14px;line-height:1.55;margin-top:14px}.action{display:block;color:#8ebaff;text-decoration:none;padding:13px 0;border-bottom:1px solid #ffffff12}.status{font-size:12px;color:#f0c77a}.foot{text-align:center;color:#7486a5;font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="install" class="page active">
+<header class="top"><div class="logo">eX</div><div class="brand">eSignX</div><div class="ready"><span class="dot">●</span>Ready</div></header>
+<div class="panel"><h2 class="heading"><span class="blue">⇩</span>　Install</h2><div class="select"><span class="appicon">IPA</span><span>IPA Inspector</span><span class="chev">⌄</span></div></div>
+<button class="primary" onclick="showInfo('inspect')">⇩　Open IPA Inspector</button>
+<div class="sub" id="advanced"><button onclick="toggleAdvanced()"><span class="blue">☷</span>　Advanced <span style="float:right;color:#8193af">›</span></button><div class="subcontent">
+<a class="action" href="https://github.com/koukichi10755-jpg/esignx">GitHub Repository ↗</a>
+<a class="action" href="https://github.com/koukichi10755-jpg/esignx/releases">Releases ↗</a>
+<a class="action" href="https://github.com/koukichi10755-jpg/esignx/blob/main/README.md">Documentation ↗</a>
+<div class="info">Apple Account signing、IPA再署名、Wireless Pairing、IPA直接インストールは現在未実装です。</div></div></div>
+<p class="note">IPA構造の確認とWireGuard状態の読み取りに対応。<br><span class="status">Signing / direct install: not available</span></p>
+<div class="foot">eSignX · by koukichi10755-jpg</div>
+</section>
+<section id="apps" class="page"><header class="top"><div class="brand">My Apps</div><div class="ready">Installed app list is not connected</div></header><div class="panel"><h2 class="heading">My Apps</h2><div class="info">eSignXはiPadOSのインストール済みアプリ一覧を取得しません。</div></div></section>
+<section id="tools" class="page"><header class="top"><div class="brand">Tools</div><div class="ready">Available utilities</div></header><div class="panel"><h2 class="heading">Tools</h2><button class="action" onclick="showInfo('wireguard')">WireGuard status</button><a class="action" href="https://github.com/koukichi10755-jpg/esignx/blob/main/README.md">Wireless Pairing guide ↗</a><a class="action" href="https://github.com/koukichi10755-jpg/esignx">Project source ↗</a></div></section>
+<section id="about" class="page"><header class="top"><div class="brand">About</div><div class="ready">eSignX v0.2</div></header><div class="panel"><h2 class="heading">About eSignX</h2><div class="info">a-Shell mini向けのIPA情報確認フロントエンドです。署名の有効性やインストール可否は保証しません。</div><a class="action" href="https://github.com/koukichi10755-jpg/esignx">Open GitHub ↗</a></div></section>
+</div>
+<nav class="nav"><button class="active" onclick="go('install',this)"><b>⇩</b>Install</button><button onclick="go('apps',this)"><b>▦</b>My Apps</button><button onclick="go('tools',this)"><b>☷</b>Tools</button><button onclick="go('about',this)"><b>ⓘ</b>About</button></nav>
+<script>
+function go(id,el){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function toggleAdvanced(){document.getElementById('advanced').classList.toggle('open')}
+function showInfo(which){let msg=which==='inspect'?'IPA Inspectorはターミナル版で利用できます。ターミナルに戻り、 sh "$HOME/Documents/bin/esignx" を実行してください。':'WireGuardの状態読み取りはターミナル版で利用できます。 eSignXのメニューから「2」を選択してください。';alert(msg)}
+</script>
+</body></html>
