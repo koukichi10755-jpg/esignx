@@ -24,13 +24,19 @@ A GitHub Actions workflow is defined at `.github/workflows/build-ipa.yml`.
 
 ## a-Shell mini helper
 
-Run in a-Shell mini:
+Run this command in a-Shell or a-Shell mini:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/ashell/install.sh | sh
 ```
 
-The helper is a separate CLI utility and does not provide iPad app installation privileges.
+Then launch it with:
+
+```sh
+sh "$HOME/Documents/bin/esignx"
+```
+
+The installer verifies the downloaded source with SHA-256 before replacing the installed copy. This is a terminal IPA-inspection helper only; it does not sign, re-sign, pair, or install apps.
 
 ## License
 
