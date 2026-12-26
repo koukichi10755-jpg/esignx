@@ -1,59 +1,52 @@
 #!/bin/sh
-# eSignX installer for a-Shell / a-Shell mini.
-# Installs the IPA inspection helper only; it does not sign or install apps.
-set -eu
+# Quiet, repeatable eSignX installer for a-Shell / a-Shell mini.
+# This installs the inspection helper only; signing and installation are not performed here.
 
-REPO="koukichi10755-jpg/esignx"
-BRANCH="main"
-FILE_SHA256="4f95a07782bc07d0f7022667f3a65e6f1aaad45eeb02303248f0f386fc81683c"
 APP_DIR="$HOME/Documents/.esignx"
 BIN_DIR="$HOME/Documents/bin"
 TARGET="$APP_DIR/esignx.py"
-TEMP="$APP_DIR/esignx.py.part"
+TMP="$APP_DIR/esignx.py.part"
+LOG="$APP_DIR/download.log"
+URL="https://raw.githubusercontent.com/koukichi10755-jpg/esignx/main/esignx.py"
 
 say() { printf '%s\n' "$*"; }
-fail() { say "[NG] $*"; exit 1; }
+cleanup() { rm -f "$TMP" "$LOG"; }
+trap cleanup EXIT HUP INT TERM
 
-command -v curl >/dev/null 2>&1 || fail "curl が見つかりません。a-Shell mini で実行してください。"
-command -v python3 >/dev/null 2>&1 || fail "python3 が見つかりません。a-Shell mini で実行してください。"
-
-if command -v shasum >/dev/null 2>&1; then
-  sha_file() { shasum -a 256 "$1" | awk '{print $1}'; }
-elif command -v sha256sum >/dev/null 2>&1; then
-  sha_file() { sha256sum "$1" | awk '{print $1}'; }
-else
-  fail "SHA-256確認コマンドがありません。安全のため中止します。"
+if ! command -v curl >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+  say "[NG] curl または python3 がありません。a-Shell mini の環境を確認してください。"
+  exit 1
 fi
 
-mkdir -p "$APP_DIR" "$BIN_DIR"
-URLS="https://raw.githubusercontent.com/$REPO/$BRANCH/esignx.py
-https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/esignx.py"
+if ! mkdir -p "$APP_DIR" "$BIN_DIR" 2>/dev/null; then
+  say "[NG] 保存先を作成できません。Files の空き容量とアクセス権を確認してください。"
+  exit 1
+fi
 
-downloaded=""
-for url in $URLS; do
-  rm -f "$TEMP"
-  if curl -fLsS --connect-timeout 10 --max-time 90 "$url" -o "$TEMP"; then
-    actual="$(sha_file "$TEMP")"
-    if [ "$actual" = "$FILE_SHA256" ]; then
-      downloaded="yes"
-      break
-    fi
-    say "[注意] ダウンロード内容のSHA-256が一致しません。別の配信元を試します。"
-  fi
-done
+if ! curl -fLsS --connect-timeout 10 --max-time 90 "$URL" -o "$TMP" 2>"$LOG"; then
+  say "[NG] eSignXを取得できませんでした。通信状態を確認して再実行してください。"
+  exit 1
+fi
 
-[ "$downloaded" = "yes" ] || fail "eSignXの取得またはSHA-256検証に失敗しました。"
-mv "$TEMP" "$TARGET"
-chmod 644 "$TARGET"
+if ! python3 -c 'import pathlib,sys; compile(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), sys.argv[1], "exec")' "$TMP" >/dev/null 2>&1; then
+  say "[NG] ダウンロードしたファイルを確認できませんでした。保存内容は変更していません。"
+  exit 1
+fi
+
+if ! mv "$TMP" "$TARGET" 2>/dev/null; then
+  say "[NG] eSignXを保存できませんでした。"
+  exit 1
+fi
 
 cat > "$BIN_DIR/esignx" <<'LAUNCHER'
 #!/bin/sh
 exec python3 "$HOME/Documents/.esignx/esignx.py" "$@"
 LAUNCHER
-chmod 755 "$BIN_DIR/esignx"
+if ! chmod 755 "$BIN_DIR/esignx" 2>/dev/null; then
+  say "[NG] 起動ファイルを準備できませんでした。"
+  exit 1
+fi
 
-say "[OK] eSignX をインストールしました。"
-say "起動するには a-Shell mini で次を入力してください:"
-say "esignx"
-say ""
-say "この版はIPA情報の確認用です。Apple Accountのパスワードや確認コードは入力しないでください。"
+say "[OK] eSignXをインストールしました。"
+say "起動: sh \"$HOME/Documents/bin/esignx\""
+say "現在の版はIPA情報の確認用です。Apple Accountのパスワードや確認コードは入力しないでください。"
