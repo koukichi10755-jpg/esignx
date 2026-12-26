@@ -14,14 +14,14 @@
 <div class="wrap">
 <section id="install" class="page active">
 <header class="top"><div class="logo">eX</div><div class="brand">eSignX</div><div class="ready"><span class="dot">●</span>Ready</div></header>
-<div class="panel"><h2 class="heading"><span class="blue">⇩</span>　Install</h2><div class="select"><span class="appicon">IPA</span><span>IPA Inspector</span><span class="chev">⌄</span></div></div>
-<button class="primary" onclick="showInfo('inspect')">⇩　Open IPA Inspector</button>
+<div class="panel"><h2 class="heading"><span class="blue">⇩</span>　Install</h2><select id="appChoice" onchange="choose()" style="width:100%;height:60px;background:#1a2940;color:white;border-radius:14px;font-size:17px;padding:12px"><option>AltStore</option><option>LiveContainer + SideStore</option><option>SideStore</option><option>eSign</option><option>KSign</option><option>eSignX</option></select></div>
+<button class="primary" onclick="installChoice()">⇩　Install</button>
 <div class="sub" id="advanced"><button onclick="toggleAdvanced()"><span class="blue">☷</span>　Advanced <span style="float:right;color:#8193af">›</span></button><div class="subcontent">
 <a class="action" href="https://github.com/koukichi10755-jpg/esignx">GitHub Repository ↗</a>
 <a class="action" href="https://github.com/koukichi10755-jpg/esignx/releases">Releases ↗</a>
 <a class="action" href="https://github.com/koukichi10755-jpg/esignx/blob/main/README.md">Documentation ↗</a>
 <div class="info">Apple Account signing、IPA再署名、Wireless Pairing、IPA直接インストールは現在未実装です。</div></div></div>
-<p class="note">IPA構造の確認とWireGuard状態の読み取りに対応。<br><span class="status">Signing / direct install: not available</span></p>
+<p class="note">選択したアプリの公開情報を開きます。<br><span class="status">IPA直接インストールは未対応</span></p>
 <div class="foot">eSignX · by koukichi10755-jpg</div>
 </section>
 <section id="apps" class="page"><header class="top"><div class="brand">My Apps</div><div class="ready">Installed app list is not connected</div></header><div class="panel"><h2 class="heading">My Apps</h2><div class="info">eSignXはiPadOSのインストール済みアプリ一覧を取得しません。</div></div></section>
@@ -30,6 +30,8 @@
 </div>
 <nav class="nav"><button class="active" onclick="go('install',this)"><b>⇩</b>Install</button><button onclick="go('apps',this)"><b>▦</b>My Apps</button><button onclick="go('tools',this)"><b>☷</b>Tools</button><button onclick="go('about',this)"><b>ⓘ</b>About</button></nav>
 <script>
+function choose(){document.getElementById('advanced').classList.remove('open')}
+function installChoice(){const v=document.getElementById('appChoice').value;const q={AltStore:'AltStore official install', 'LiveContainer + SideStore':'LiveContainer SideStore GitHub',SideStore:'SideStore official install',eSign:'eSign IPA signing GitHub',KSign:'KSign IPA GitHub',eSignX:'koukichi10755-jpg/esignx'}[v];window.location.href='https://github.com/search?type=repositories&q='+encodeURIComponent(q)}
 function go(id,el){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
 function toggleAdvanced(){document.getElementById('advanced').classList.toggle('open')}
 function showInfo(which){let msg=which==='inspect'?'IPA Inspectorはターミナル版で利用できます。ターミナルに戻り、 sh "$HOME/Documents/bin/esignx" を実行してください。':'WireGuardの状態読み取りはターミナル版で利用できます。 eSignXのメニューから「2」を選択してください。';alert(msg)}
