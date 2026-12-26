@@ -15,7 +15,6 @@ struct ContentView: View {
     @State private var busy = false
     @State private var message = "IPAファイルを選択してください"
     @State private var info: IPAInfo?
-    private let apps = ["eSign", "KSign", "SideStore", "LiveContainer"]
 
     var body: some View {
         NavigationStack {
@@ -48,17 +47,10 @@ struct ContentView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
-                            heading("アプリ管理", "この画面からの自動インストールは未対応")
-                            ForEach(apps, id: \.self) { name in
-                                HStack {
-                                    Image(systemName: "app.fill").foregroundStyle(.cyan)
-                                        .frame(width: 42, height: 42)
-                                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-                                    Text(name).font(.headline)
-                                    Spacer()
-                                    Text("未確認").font(.caption.bold()).foregroundStyle(.orange)
-                                }.padding(13).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 15))
-                            }
+                            heading("端末連携", "iPadOSのアプリ権限により、このアプリ内からは実行できません")
+                            capability("Wireless Pairing", "Appleの対応するペアリング手順を使用してください")
+                            capability("IPAインストール", "署名済みIPAを対応する外部ツールで扱ってください")
+                            capability("インストール結果", "他のインストーラーの状態を読み取る機能はありません")
                         }
 
                         VStack(alignment: .leading, spacing: 9) {
@@ -81,6 +73,18 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    private func capability(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text(title).font(.headline)
+                Spacer()
+                Text("未対応").font(.caption.bold()).foregroundStyle(.orange)
+            }
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
     }
 
     private func heading(_ title: String, _ subtitle: String) -> some View {
